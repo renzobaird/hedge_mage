@@ -166,10 +166,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f90880138efe3184a96798d3435278d1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  detectionRange: 5
+  detectionRange: 15
   moveSpeed: 3
   damage: 25
   maxLifeDuration: -1
+  waypointProximity: 0.1
+  wanderRadius: 8
 --- !u!95 &1756443589757083063
 Animator:
   serializedVersion: 7
