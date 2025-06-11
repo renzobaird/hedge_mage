@@ -5,6 +5,7 @@ using System.Collections;
 
 public class PlayerHealth : MonoBehaviour
 {
+    private AStarGridManager gridManager;
     public static PlayerHealth Instance;
 
     [Header("Health Settings")]
@@ -42,6 +43,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void Start()
     {
+        gridManager = FindFirstObjectByType<AStarGridManager>();
         playerMovement = GetComponent<PlayerMovement>();
         ResetForNewLevel();
     }
@@ -59,6 +61,13 @@ public class PlayerHealth : MonoBehaviour
 
     public void ResetForNewLevel()
     {
+
+        // Snap player to the center of the closest tile
+        Vector3Int playerCell = gridManager.walkableTilemap.WorldToCell(transform.position);
+        Vector3 snappedPos = gridManager.walkableTilemap.GetCellCenterWorld(playerCell);
+        transform.position = snappedPos;
+
+
         currentLives = maxLives;
         currentHealth = maxHealth;
         isDead = false;
