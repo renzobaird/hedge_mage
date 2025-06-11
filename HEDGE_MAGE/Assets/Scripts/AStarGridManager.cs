@@ -2,6 +2,9 @@ using UnityEngine;
 using UnityEngine.Tilemaps;
 using System.Collections.Generic;
 
+// ===================================================================================
+// Main MonoBehaviour Class
+// ===================================================================================
 public class AStarGridManager : MonoBehaviour
 {
     public Tilemap walkableTilemap;
@@ -10,10 +13,6 @@ public class AStarGridManager : MonoBehaviour
     private Node[,] grid;
     private int gridSizeX, gridSizeY;
     private Vector3Int gridOrigin;
-
-    private Dictionary<(Vector3, Vector3), List<Vector3>> pathCache = new();  // Path caching
-    private float pathUpdateCooldown = 0.5f;
-    private float lastPathRequestTime = -Mathf.Infinity;
 
     void Awake()
     {
@@ -43,8 +42,7 @@ public class AStarGridManager : MonoBehaviour
                 grid[x, y] = new Node(walkable, worldPoint, x, y);
             }
         }
-
-        Debug.Log($"AStarGridManager: Grid created with size {gridSizeX} x {gridSizeY} = {gridSizeX * gridSizeY} nodes.");
+        Debug.Log($"AStarGridManager: Grid created with size {gridSizeX} x {gridSizeY}.");
     }
 
     public Node NodeFromWorldPoint(Vector3 worldPosition)
@@ -53,81 +51,117 @@ public class AStarGridManager : MonoBehaviour
         int x = cellPos.x - gridOrigin.x;
         int y = cellPos.y - gridOrigin.y;
 
-        return (x >= 0 && x < gridSizeX && y >= 0 && y < gridSizeY) ? grid[x, y] : null;
+        if (x >= 0 && x < gridSizeX && y >= 0 && y < gridSizeY)
+        {
+            return grid[x, y];
+        }
+        return null;
     }
 
     public List<Vector3> FindPath(Vector3 startPos, Vector3 targetPos)
     {
-        if (Time.time - lastPathRequestTime < pathUpdateCooldown)
-            return pathCache.ContainsKey((startPos, targetPos)) ? pathCache[(startPos, targetPos)] : null;
-
-        lastPathRequestTime = Time.time;
-
         Node startNode = NodeFromWorldPoint(startPos);
         Node targetNode = NodeFromWorldPoint(targetPos);
 
-        if (startNode == null || targetNode == null)
+        if (startNode == null || targetNode == null || !startNode.walkable)
         {
-            Debug.LogWarning("Start or Target node was null.");
             return null;
         }
 
-        if (startNode == null || targetNode == null || !startNode.walkable) return null;
-
         if (!targetNode.walkable)
         {
-            Node alt = FindClosestWalkableNode(targetNode);
-            if (alt == null) return null;
-            targetNode = alt;
+            Node closestNode = FindClosestWalkableNode(targetNode);
+            if (closestNode != null)
+            {
+                targetNode = closestNode;
+            }
+            else
+            {
+                return null;
+            }
         }
 
-        BinaryHeap<Node> openSet = new(gridSizeX * gridSizeY);
-        HashSet<Node> closedSet = new();
+        BinaryHeap<Node> openSet = new BinaryHeap<Node>(gridSizeX * gridSizeY);
+        HashSet<Node> closedSet = new HashSet<Node>();
         openSet.Add(startNode);
 
         while (openSet.Count > 0)
         {
-            Node current = openSet.RemoveFirst();
-            closedSet.Add(current);
+            Node currentNode = openSet.RemoveFirst();
+            closedSet.Add(currentNode);
 
-            if (current == targetNode)
+            if (currentNode == targetNode)
             {
-                var path = RetracePath(startNode, targetNode);
-                pathCache[(startPos, targetPos)] = path;
-                return path;
+                return RetracePath(startNode, targetNode);
             }
 
-            foreach (Node neighbor in GetNeighbors(current))
+            foreach (Node neighbor in GetNeighbors(currentNode))
             {
-                if (!neighbor.walkable || closedSet.Contains(neighbor)) continue;
-
-                int newCost = current.gCost + GetDistance(current, neighbor);
-                if (newCost < neighbor.gCost || !openSet.Contains(neighbor))
+                if (!neighbor.walkable || closedSet.Contains(neighbor))
                 {
-                    neighbor.gCost = newCost;
-                    neighbor.hCost = GetDistance(neighbor, targetNode);
-                    neighbor.parent = current;
+                    continue;
+                }
 
-                    if (!openSet.Contains(neighbor)) openSet.Add(neighbor);
-                    else openSet.UpdateItem(neighbor);
+                int newMovementCostToNeighbor = currentNode.gCost + GetDistance(currentNode, neighbor);
+                if (newMovementCostToNeighbor < neighbor.gCost || !openSet.Contains(neighbor))
+                {
+                    neighbor.gCost = newMovementCostToNeighbor;
+                    neighbor.hCost = GetDistance(neighbor, targetNode);
+                    neighbor.parent = currentNode;
+
+                    if (!openSet.Contains(neighbor))
+                        openSet.Add(neighbor);
+                    else
+                        openSet.UpdateItem(neighbor);
                 }
             }
         }
-
+        
         return null;
     }
-
-    Node FindClosestWalkableNode(Node node)
+    
+    private List<Node> GetNeighbors(Node node)
     {
-        Queue<Node> queue = new();
-        HashSet<Node> visited = new();
+        List<Node> neighbors = new List<Node>();
+
+        int[] x_directions = { 0, 0, 1, -1 };
+        int[] y_directions = { 1, -1, 0, 0 };
+
+        for (int i = 0; i < 4; i++)
+        {
+            int checkX = node.gridX + x_directions[i];
+            int checkY = node.gridY + y_directions[i];
+
+            if (checkX >= 0 && checkX < gridSizeX && checkY >= 0 && checkY < gridSizeY)
+            {
+                neighbors.Add(grid[checkX, checkY]);
+            }
+        }
+
+        return neighbors;
+    }
+
+    private int GetDistance(Node a, Node b)
+    {
+        int dstX = Mathf.Abs(a.gridX - b.gridX);
+        int dstY = Mathf.Abs(a.gridY - b.gridY);
+        return 10 * (dstX + dstY);
+    }
+    
+    private Node FindClosestWalkableNode(Node node)
+    {
+        Queue<Node> queue = new Queue<Node>();
+        HashSet<Node> visited = new HashSet<Node>();
         queue.Enqueue(node);
         visited.Add(node);
 
         while (queue.Count > 0)
         {
             Node current = queue.Dequeue();
-            if (current.walkable) return current;
+            if (current.walkable)
+            {
+                return current;
+            }
 
             foreach (Node neighbor in GetNeighbors(current))
             {
@@ -141,47 +175,63 @@ public class AStarGridManager : MonoBehaviour
         return null;
     }
 
-    List<Node> GetNeighbors(Node node)
+    private List<Vector3> RetracePath(Node startNode, Node endNode)
     {
-        List<Node> neighbors = new();
-        for (int x = -1; x <= 1; x++)
-        {
-            for (int y = -1; y <= 1; y++)
-            {
-                if (x == 0 && y == 0) continue;
-                int checkX = node.gridX + x;
-                int checkY = node.gridY + y;
-                if (checkX >= 0 && checkX < gridSizeX && checkY >= 0 && checkY < gridSizeY)
-                {
-                    neighbors.Add(grid[checkX, checkY]);
-                }
-            }
-        }
-        return neighbors;
-    }
+        List<Node> pathNodes = new List<Node>();
+        Node currentNode = endNode;
 
-    List<Vector3> RetracePath(Node startNode, Node endNode)
-    {
-        List<Vector3> path = new();
-        Node current = endNode;
-        while (current != startNode)
+        while (currentNode != startNode)
         {
-            path.Add(current.worldPosition);
-            current = current.parent;
+            pathNodes.Add(currentNode);
+            currentNode = currentNode.parent;
         }
-        path.Reverse();
-        return path;
-    }
+        pathNodes.Reverse();
 
-    int GetDistance(Node a, Node b)
-    {
-        int dx = Mathf.Abs(a.gridX - b.gridX);
-        int dy = Mathf.Abs(a.gridY - b.gridY);
-        return (dx > dy) ? 14 * dy + 10 * (dx - dy) : 14 * dx + 10 * (dy - dx);
+        List<Vector3> waypoints = new List<Vector3>();
+        foreach(Node node in pathNodes)
+        {
+            waypoints.Add(node.worldPosition);
+        }
+        
+        return waypoints;
     }
 }
 
-// --- Binary Heap Class ---
+
+// ===================================================================================
+// Helper Classes - The definitions the compiler was missing
+// ===================================================================================
+
+public class Node : IHeapItem<Node>
+{
+    public bool walkable;
+    public Vector3 worldPosition;
+    public int gridX, gridY;
+    public int gCost, hCost;
+    public Node parent;
+    
+    public int FCost => gCost + hCost;
+    public int HeapIndex { get; set; }
+
+    public Node(bool walkable, Vector3 worldPosition, int gridX, int gridY)
+    {
+        this.walkable = walkable;
+        this.worldPosition = worldPosition;
+        this.gridX = gridX;
+        this.gridY = gridY;
+    }
+
+    public int CompareTo(Node other)
+    {
+        int compare = FCost.CompareTo(other.FCost);
+        if (compare == 0)
+        {
+            compare = hCost.CompareTo(other.hCost);
+        }
+        return compare; // Correct implementation for a min-heap
+    }
+}
+
 public class BinaryHeap<T> where T : IHeapItem<T>
 {
     T[] items;
@@ -220,19 +270,32 @@ public class BinaryHeap<T> where T : IHeapItem<T>
         {
             int left = item.HeapIndex * 2 + 1;
             int right = item.HeapIndex * 2 + 2;
-            int swap = 0;
+            int swap = item.HeapIndex;
 
             if (left < count)
             {
-                swap = left;
-                if (right < count && items[right].CompareTo(items[left]) < 0)
-                    swap = right;
-
-                if (item.CompareTo(items[swap]) > 0)
-                    Swap(item, items[swap]);
-                else return;
+                if (items[left].CompareTo(items[swap]) < 0)
+                {
+                    swap = left;
+                }
             }
-            else return;
+
+            if (right < count)
+            {
+                if (items[right].CompareTo(items[swap]) < 0)
+                {
+                    swap = right;
+                }
+            }
+
+            if (swap != item.HeapIndex)
+            {
+                Swap(item, items[swap]);
+            }
+            else
+            {
+                return;
+            }
         }
     }
 
@@ -250,43 +313,13 @@ public class BinaryHeap<T> where T : IHeapItem<T>
     {
         items[a.HeapIndex] = b;
         items[b.HeapIndex] = a;
-        int temp = a.HeapIndex;
-        a.HeapIndex = b.HeapIndex;
-        b.HeapIndex = temp;
+        (a.HeapIndex, b.HeapIndex) = (b.HeapIndex, a.HeapIndex);
     }
 }
 
 public interface IHeapItem<T> : System.IComparable<T>
 {
     int HeapIndex { get; set; }
-}
-
-// Update your Node class:
-public class Node : IHeapItem<Node>
-{
-    public bool walkable;
-    public Vector3 worldPosition;
-    public int gridX, gridY;
-    public int gCost, hCost;
-    public Node parent;
-
-    public int FCost => gCost + hCost;
-    public int HeapIndex { get; set; }
-
-    public Node(bool walkable, Vector3 worldPosition, int gridX, int gridY)
-    {
-        this.walkable = walkable;
-        this.worldPosition = worldPosition;
-        this.gridX = gridX;
-        this.gridY = gridY;
-    }
-
-    public int CompareTo(Node other)
-    {
-        int compare = FCost.CompareTo(other.FCost);
-        if (compare == 0) compare = hCost.CompareTo(other.hCost);
-        return -compare;
-    }
 }
 
 
