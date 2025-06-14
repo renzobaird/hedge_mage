@@ -1,63 +1,65 @@
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine.Rendering.Universal;
 
 public class Mirelight : MonoBehaviour
 {
-    // A static list so the CreatureManager can easily find and command all Mirelights
     public static List<Mirelight> AllMirelights = new List<Mirelight>();
 
     private enum State { Idle, Flickering, Armed, Attacking }
     private State currentState = State.Idle;
 
     [Header("Mirelight Settings")]
-    [Tooltip("The radius within which the player will trigger the pounce attack.")]
     public float attackRange = 4f;
-    [Tooltip("How fast the Mirelight lunges at the player.")]
     public float pounceSpeed = 20f;
-    [Tooltip("The damage dealt on a successful pounce.")]
     public int pounceDamage = 25;
 
+    [Header("Component Links")]
+    [Tooltip("Drag the child object that holds the Light 2D component here.")]
+    public Transform lightConeTransform; // --- NEW: A reference to our light object
+
     private Animator animator;
+    private Light2D lampLight; 
     private PlayerHealth playerHealth;
     private Transform playerTransform;
     private Vector3 originalPosition;
-    private Quaternion originalRotation;
+    private Quaternion originalLightRotation; // --- MODIFIED: We now track the light's rotation
 
-    // Public property to allow the manager to check if this Mirelight is available to be armed
     public bool IsIdle => currentState == State.Idle;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
+        // --- MODIFIED: Get the light from the specified child transform
+        if (lightConeTransform != null)
+        {
+            lampLight = lightConeTransform.GetComponent<Light2D>(); 
+        }
         originalPosition = transform.position;
-        originalRotation = transform.rotation;
+        // --- MODIFIED: Store the light's starting rotation, not the parent's
+        if (lightConeTransform != null)
+        {
+            originalLightRotation = lightConeTransform.rotation;
+        }
     }
 
-    private void OnEnable()
-    {
-        AllMirelights.Add(this);
-    }
-
-    private void OnDisable()
-    {
-        AllMirelights.Remove(this);
-    }
+    private void OnEnable() { AllMirelights.Add(this); }
+    private void OnDisable() { AllMirelights.Remove(this); }
 
     private void Start()
     {
-        // Find the player once at the start
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
             playerTransform = playerObj.transform;
             playerHealth = playerObj.GetComponent<PlayerHealth>();
         }
+        if(lampLight) lampLight.enabled = false;
     }
 
     private void Update()
     {
-        // The only thing a Mirelight "thinks" about on its own is whether to attack when armed.
         if (currentState == State.Armed)
         {
             CheckForPlayerInRange();
@@ -66,30 +68,33 @@ public class Mirelight : MonoBehaviour
 
     private void CheckForPlayerInRange()
     {
-        if (playerTransform == null) return;
+        if (playerTransform == null || currentState == State.Attacking) return;
 
         if (Vector2.Distance(transform.position, playerTransform.position) < attackRange)
         {
-            // Player is in range! Spring the trap.
             StartCoroutine(AttackSequence());
         }
     }
 
-    // This is the main attack logic
     private IEnumerator AttackSequence()
     {
-        // 1. Enter the Attacking state to prevent this from being called again
         currentState = State.Attacking;
-
-        // 2. Trigger the transform animation
         if (animator) animator.SetTrigger("Transform");
         
-        // Wait for the transform animation to have a moment to play
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(0.25f); 
 
-        // 3. Pounce at the player's position at the moment the attack began
         Vector3 startPosition = transform.position;
         Vector3 targetPosition = playerTransform.position;
+
+        // --- MODIFIED: Rotate the lightConeTransform, not the parent transform ---
+        Vector2 directionToPlayer = (targetPosition - startPosition).normalized;
+        float angle = Mathf.Atan2(directionToPlayer.y, directionToPlayer.x) * Mathf.Rad2Deg;
+        Quaternion attackRotation = Quaternion.Euler(0, 0, angle - 90);
+        if (lightConeTransform != null)
+        {
+            lightConeTransform.rotation = attackRotation;
+        }
+
         float journeyDuration = Vector3.Distance(startPosition, targetPosition) / pounceSpeed;
         float elapsedTime = 0f;
 
@@ -99,47 +104,51 @@ public class Mirelight : MonoBehaviour
             elapsedTime += Time.deltaTime;
             yield return null;
         }
-        transform.position = targetPosition; // Ensure it reaches the exact spot
+        transform.position = targetPosition;
 
-        // 4. Deal damage and play an impact effect
-        if (playerHealth != null)
+        if (playerHealth != null && Vector2.Distance(transform.position, playerTransform.position) < 1.5f)
         {
-             // A simple distance check to confirm the hit
-            if (Vector2.Distance(transform.position, playerTransform.position) < 1.0f)
-            {
-                playerHealth.TakeDamage(pounceDamage);
-            }
+            playerHealth.TakeDamage(pounceDamage);
         }
         if (animator) animator.SetTrigger("Impact");
-        yield return new WaitForSeconds(0.5f); // Brief pause after impact
+        yield return new WaitForSeconds(0.5f);
 
-        // 5. De-morph and return to its original position
+        if (animator) animator.SetTrigger("DeMorph");
+
         Vector3 afterAttackPos = transform.position;
         elapsedTime = 0f;
-        journeyDuration = Vector3.Distance(afterAttackPos, originalPosition) / pounceSpeed;
-        
-        if (animator) animator.SetTrigger("DeMorph"); // Start de-morphing while returning
+        journeyDuration = Vector3.Distance(afterAttackPos, originalPosition) / (pounceSpeed * 0.5f); 
         
         while (elapsedTime < journeyDuration)
         {
             transform.position = Vector3.Lerp(afterAttackPos, originalPosition, elapsedTime / journeyDuration);
+            // --- MODIFIED: Rotate the lightConeTransform back to its original rotation ---
+            if (lightConeTransform != null)
+            {
+                lightConeTransform.rotation = Quaternion.Slerp(attackRotation, originalLightRotation, elapsedTime / journeyDuration);
+            }
             elapsedTime += Time.deltaTime;
             yield return null;
         }
 
-        // 6. Reset to its original state, ready for the next cycle
         transform.position = originalPosition;
-        transform.rotation = originalRotation;
+        if (lightConeTransform != null)
+        {
+            lightConeTransform.rotation = originalLightRotation;
+        }
+        
+        if(animator) animator.SetBool("IsArmed", false);
         currentState = State.Idle;
     }
-
-
-    // --- Public methods for the CreatureManager to call ---
+    
+    // (The rest of the script is unchanged)
+    #region Unchanged Methods
     public void StartFlickering()
     {
         if (currentState == State.Idle)
         {
             currentState = State.Flickering;
+            if(lampLight) lampLight.enabled = true;
             if (animator) animator.SetBool("IsFlickering", true);
         }
     }
@@ -150,14 +159,16 @@ public class Mirelight : MonoBehaviour
         {
             currentState = State.Idle;
             if (animator) animator.SetBool("IsFlickering", false);
+            if(lampLight) lampLight.enabled = false;
         }
     }
 
     public void Arm()
     {
         currentState = State.Armed;
-        // When armed, it stops flickering and might have a subtle "tell" animation, like a steady, intense glow.
+        if(lampLight) lampLight.enabled = true;
         if (animator) animator.SetBool("IsFlickering", false);
         if (animator) animator.SetBool("IsArmed", true);
     }
+    #endregion
 }
