@@ -167,7 +167,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   detectionRange: 6.5
-  moveSpeed: 3
+  moveSpeed: 2.5
   damage: 25
   maxLifeDuration: -1
   waypointProximity: 0.2
@@ -175,7 +175,7 @@ MonoBehaviour:
   attackRange: 1.25
   tilesForTier2Boost: 2
   tilesForTier3Boost: 3
-  speedTier1: 3
+  speedTier1: 2.5
   damageTier1: 10
   speedTier2: 4
   damageTier2: 18

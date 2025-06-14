@@ -13,6 +13,7 @@ public class AStarGridManager : MonoBehaviour
     private Node[,] grid;
     private int gridSizeX, gridSizeY;
     private Vector3Int gridOrigin;
+    private List<Node> walkableNodesCache; // --- NEW: Cache for walkable nodes
 
     void Awake()
     {
@@ -31,6 +32,8 @@ public class AStarGridManager : MonoBehaviour
         gridSizeY = bounds.size.y;
         gridOrigin = bounds.min;
         grid = new Node[gridSizeX, gridSizeY];
+        
+        walkableNodesCache = new List<Node>(); // --- NEW: Initialize the cache
 
         for (int x = 0; x < gridSizeX; x++)
         {
@@ -40,9 +43,15 @@ public class AStarGridManager : MonoBehaviour
                 Vector3 worldPoint = walkableTilemap.GetCellCenterWorld(cellPos);
                 bool walkable = walkableTilemap.HasTile(cellPos) && !unwalkableTilemap.HasTile(cellPos);
                 grid[x, y] = new Node(walkable, worldPoint, x, y);
+
+                // --- NEW: Populate the cache during grid creation ---
+                if (walkable)
+                {
+                    walkableNodesCache.Add(grid[x,y]);
+                }
             }
         }
-        Debug.Log($"AStarGridManager: Grid created with size {gridSizeX} x {gridSizeY}.");
+        Debug.Log($"AStarGridManager: Grid created with size {gridSizeX} x {gridSizeY}. Found {walkableNodesCache.Count} walkable nodes.");
     }
 
     public Node NodeFromWorldPoint(Vector3 worldPosition)
@@ -195,12 +204,28 @@ public class AStarGridManager : MonoBehaviour
         
         return waypoints;
     }
+
+    // --- NEW METHOD to find a random walkable tile ---
+    // This is more efficient as it uses a cache created at the start.
+    public Node GetRandomWalkableNode()
+    {
+        if (walkableNodesCache != null && walkableNodesCache.Count > 0)
+        {
+            // Pick a random node from the pre-compiled list of walkable nodes.
+            return walkableNodesCache[Random.Range(0, walkableNodesCache.Count)];
+        }
+
+        // This will only be reached if no walkable nodes exist on the entire map.
+        Debug.LogWarning("AStarGridManager: No walkable nodes were found in the cache.");
+        return null;
+    }
 }
 
 
 // ===================================================================================
 // Helper Classes - The definitions the compiler was missing
 // ===================================================================================
+// (These classes below are unchanged)
 
 public class Node : IHeapItem<Node>
 {
@@ -228,7 +253,7 @@ public class Node : IHeapItem<Node>
         {
             compare = hCost.CompareTo(other.hCost);
         }
-        return compare; // Correct implementation for a min-heap
+        return compare;
     }
 }
 

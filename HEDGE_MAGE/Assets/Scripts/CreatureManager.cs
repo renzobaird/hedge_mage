@@ -1,118 +1,283 @@
-// using UnityEngine;
-// using System.Collections;
-
-// public class CreatureManager : MonoBehaviour
-// {
-
-//     public static CreatureManager Instance;
-
-//     public GameObject straightChaserPrefab;
-//     public GameObject flyingThiefPrefab;
-//     public GameObject bushAmbusherPrefab;
-
-//     public float[] spawnDelays = { 10f, 30f, 60f }; // spawn creature 1, then 2, then 3
-//     private GameObject[] spawnedCreatures = new GameObject[3];
-
-//     void Awake()
-//     {
-//         if (Instance == null)
-//         {
-//             Instance = this;
-//         }
-//         else
-//         {
-//             Destroy(gameObject);
-//         }
-//     }
-    
-//     void Start()
-//     {
-//         StartCoroutine(SpawnCreatures());
-//     }
-
-//     IEnumerator SpawnCreatures()
-//     {
-//         yield return new WaitForSeconds(spawnDelays[0]);
-//         spawnedCreatures[0] = Instantiate(straightChaserPrefab);
-
-//         yield return new WaitForSeconds(spawnDelays[1] - spawnDelays[0]);
-//         spawnedCreatures[1] = Instantiate(flyingThiefPrefab);
-
-//         yield return new WaitForSeconds(spawnDelays[2] - spawnDelays[1]);
-//         spawnedCreatures[2] = Instantiate(bushAmbusherPrefab);
-//     }
-
-//     // INSERTED CODE 5/1 5PM
-//     public void ResetCreatures()
-//     {
-//         // Destroy all existing creatures
-//         for (int i = 0; i < spawnedCreatures.Length; i++)
-//         {
-//             if (spawnedCreatures[i] != null)
-//             {
-//                 Destroy(spawnedCreatures[i]);
-//             }
-//         }
-
-//         // Clear array and restart spawning
-//         spawnedCreatures = new GameObject[3];
-//         StopAllCoroutines(); // Ensure no overlapping spawns
-//         StartCoroutine(SpawnCreatures());
-//     }
-
-// }
-
-
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using System.Linq; // Added for easy filtering of Mirelights
+
+// (Your existing ManagedCreature and CreatureSpawnConfig classes remain unchanged at the top)
+public class ManagedCreature
+{
+    public GameObject gameObject;
+    public float spawnTime;
+    public float lifetime;
+}
+
+[System.Serializable]
+public class CreatureSpawnConfig
+{
+    public string creatureName;
+    public GameObject creaturePrefab;
+    public int maxAlive = 5;
+    public float minSpawnInterval = 3.0f;
+    public float maxSpawnInterval = 5.0f;
+    public Transform[] spawnPoints;
+    
+    [Space(10)]
+    [Header("Lifetime Settings")]
+    public bool enableLifetimeRespawn = false;
+    public float minLifetime = 80.0f;
+    public float maxLifetime = 100.0f;
+}
+
+[System.Serializable]
+public class DifficultyTier
+{
+    public string tierName;
+    public float timeToActivate = 0.0f;
+    public int maxTotalCreatures = 5;
+}
+
 
 public class CreatureManager : MonoBehaviour
 {
     public static CreatureManager Instance;
 
-    [Header("StraightChaser Setup")]
-    public GameObject straightChaserPrefab;
-    public Transform[] straightChaserSpawnPoints; // Assign 3 spawn points here
+    // --- SECTION FOR STRAIGHTCHASER AND OTHER TRICKLE-SPAWN CREATURES ---
+    [Header("Continuous Spawning Configurations")]
+    public List<CreatureSpawnConfig> creatureConfigs;
 
-    private GameObject[] spawnedChasers;
+    // --- NEW SECTION FOR MIRELIGHT DIRECTION ---
+    [Header("Mirelight Director Settings")]
+    [Tooltip("The prefab for the Mirelight post itself.")]
+    public GameObject mirelightPrefab;
+    [Tooltip("All possible locations where a Mirelight post can be placed at the start of the level.")]
+    public Transform[] mirelightSpawnPoints;
+    [Tooltip("The number of Mirelight posts to place in the level.")]
+    public int mirelightCount = 5;
+    [Space(10)]
+    [Tooltip("The minimum time in seconds before a Mirelight activation event is triggered.")]
+    public float minMirelightActivationTime = 15f;
+    [Tooltip("The maximum time in seconds before a Mirelight activation event is triggered.")]
+    public float maxMirelightActivationTime = 30f;
+    [Tooltip("How long the flicker warning lasts before one Mirelight is armed.")]
+    public float flickerDuration = 3f;
+
+    [Header("Global Difficulty Tiers")]
+    public List<DifficultyTier> difficultyTiers;
+
+    private Dictionary<string, List<ManagedCreature>> activeCreatures;
+    private Dictionary<string, CreatureSpawnConfig> creatureConfigMap;
+    
+    private int currentDifficultyTierIndex = 0;
+    private int totalCreaturesAlive = 0;
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
         else Destroy(gameObject);
+
+        activeCreatures = new Dictionary<string, List<ManagedCreature>>();
+        creatureConfigMap = new Dictionary<string, CreatureSpawnConfig>();
     }
 
     private void Start()
     {
-        SpawnStraightChasers();
+        difficultyTiers.Sort((a, b) => a.timeToActivate.CompareTo(b.timeToActivate));
+        
+        // --- Start the two different types of spawning logic ---
+        PlaceInitialMirelights();
+        StartContinuousSpawning();
+        
+        // Start the master routines
+        StartCoroutine(MirelightActivationCycle());
+        StartCoroutine(ManageCreatureLifetimesRoutine());
+    }
+    
+    private void Update()
+    {
+        if (difficultyTiers.Count == 0) return;
+
+        int nextTierIndex = currentDifficultyTierIndex + 1;
+        if (nextTierIndex < difficultyTiers.Count)
+        {
+            if (Time.time >= difficultyTiers[nextTierIndex].timeToActivate)
+            {
+                currentDifficultyTierIndex = nextTierIndex;
+                Debug.Log($"Difficulty increased to Tier: {difficultyTiers[currentDifficultyTierIndex].tierName}");
+            }
+        }
+    }
+    
+    // --- NEW: Logic for Mirelight placement and activation cycle ---
+    private void PlaceInitialMirelights()
+    {
+        if (mirelightPrefab == null || mirelightSpawnPoints.Length == 0) return;
+        
+        // Create a temporary list of available spawn points to avoid placing two in the same spot
+        List<Transform> availableSpawnPoints = new List<Transform>(mirelightSpawnPoints);
+
+        for (int i = 0; i < mirelightCount && availableSpawnPoints.Count > 0; i++)
+        {
+            int randIndex = Random.Range(0, availableSpawnPoints.Count);
+            Transform spawnPoint = availableSpawnPoints[randIndex];
+            Instantiate(mirelightPrefab, spawnPoint.position, spawnPoint.rotation);
+            availableSpawnPoints.RemoveAt(randIndex); // Remove the used spawn point
+        }
     }
 
-    public void SpawnStraightChasers()
+    private IEnumerator MirelightActivationCycle()
     {
-        if (straightChaserPrefab == null || straightChaserSpawnPoints.Length == 0) return;
-
-        spawnedChasers = new GameObject[straightChaserSpawnPoints.Length];
-
-        for (int i = 0; i < straightChaserSpawnPoints.Length; i++)
+        // This is the "Director" loop for the Mirelights
+        while (true)
         {
-            if (straightChaserSpawnPoints[i] == null) continue;
+            // 1. Wait for a random duration before starting the next event
+            float waitTime = Random.Range(minMirelightActivationTime, maxMirelightActivationTime);
+            yield return new WaitForSeconds(waitTime);
 
-            GameObject chaser = Instantiate(straightChaserPrefab, straightChaserSpawnPoints[i].position, Quaternion.identity);
-            spawnedChasers[i] = chaser;
+            // 2. Find all Mirelights that are currently idle and available to be armed
+            var idleMirelights = Mirelight.AllMirelights.Where(m => m.IsIdle).ToList();
+            if (idleMirelights.Count == 0) continue; // If none are idle, wait for the next cycle
+
+            // 3. Tell all of them to start flickering (the "tell")
+            foreach (var mirelight in idleMirelights)
+            {
+                mirelight.StartFlickering();
+            }
+
+            // 4. Wait for the flicker duration so the player has time to notice
+            yield return new WaitForSeconds(flickerDuration);
+
+            // 5. Randomly choose one of the flickering Mirelights to become the real threat
+            Mirelight chosenMirelight = idleMirelights[Random.Range(0, idleMirelights.Count)];
+            chosenMirelight.Arm();
+
+            // 6. Tell all the *other* Mirelights to stop flickering and go back to idle
+            foreach (var mirelight in idleMirelights)
+            {
+                if (mirelight != chosenMirelight)
+                {
+                    mirelight.StopFlickering();
+                }
+            }
+        }
+    }
+
+    // --- The logic below is mostly for your StraightChaser and other "normal" enemies ---
+    public void StartContinuousSpawning()
+    {
+        foreach (var config in creatureConfigs)
+        {
+            if (!activeCreatures.ContainsKey(config.creatureName))
+            {
+                activeCreatures.Add(config.creatureName, new List<ManagedCreature>());
+                creatureConfigMap.Add(config.creatureName, config);
+            }
+            StartCoroutine(SpawnCreatureRoutine(config));
+        }
+    }
+    
+    // (The rest of the script: SpawnCreatureRoutine, SpawnCreature, ManageCreatureLifetimesRoutine, ResetCreatures remains unchanged from the previous version)
+    #region Unchanged Routines
+    private IEnumerator SpawnCreatureRoutine(CreatureSpawnConfig config)
+    {
+        while (true)
+        {
+            float waitTime = Random.Range(config.minSpawnInterval, config.maxSpawnInterval);
+            yield return new WaitForSeconds(waitTime);
+
+            int globalMax = (difficultyTiers.Count > 0) ? difficultyTiers[currentDifficultyTierIndex].maxTotalCreatures : config.maxAlive;
+
+            if (activeCreatures.ContainsKey(config.creatureName) && 
+                activeCreatures[config.creatureName].Count < config.maxAlive &&
+                totalCreaturesAlive < globalMax)
+            {
+                SpawnCreature(config);
+            }
+        }
+    }
+
+    private void SpawnCreature(CreatureSpawnConfig config)
+    {
+        if (config.creaturePrefab == null || config.spawnPoints.Length == 0) return;
+
+        Transform spawnPoint = config.spawnPoints[Random.Range(0, config.spawnPoints.Length)];
+        if (spawnPoint == null) return;
+
+        GameObject newCreatureObject = Instantiate(config.creaturePrefab, spawnPoint.position, Quaternion.identity);
+        
+        ManagedCreature newManagedCreature = new ManagedCreature
+        {
+            gameObject = newCreatureObject,
+            spawnTime = Time.time,
+            lifetime = Random.Range(config.minLifetime, config.maxLifetime)
+        };
+
+        activeCreatures[config.creatureName].Add(newManagedCreature);
+        totalCreaturesAlive++;
+    }
+    
+    private IEnumerator ManageCreatureLifetimesRoutine()
+    {
+        while(true)
+        {
+            yield return new WaitForSeconds(2.0f); 
+
+            List<ManagedCreature> creaturesToRemove = new List<ManagedCreature>();
+
+            foreach(var creatureListEntry in activeCreatures)
+            {
+                string creatureName = creatureListEntry.Key;
+                List<ManagedCreature> managedCreatures = creatureListEntry.Value;
+                CreatureSpawnConfig config = creatureConfigMap[creatureName];
+                creaturesToRemove.Clear();
+
+                foreach(var creature in managedCreatures)
+                {
+                    if (creature.gameObject == null)
+                    {
+                        creaturesToRemove.Add(creature);
+                        continue;
+                    }
+                    if (config.enableLifetimeRespawn && Time.time - creature.spawnTime > creature.lifetime)
+                    {
+                        Destroy(creature.gameObject);
+                        creaturesToRemove.Add(creature);
+                    }
+                }
+
+                if (creaturesToRemove.Count > 0)
+                {
+                    totalCreaturesAlive -= creaturesToRemove.Count;
+                    managedCreatures.RemoveAll(c => creaturesToRemove.Contains(c));
+                }
+            }
         }
     }
 
     public void ResetCreatures()
     {
-        if (spawnedChasers != null)
+        StopAllCoroutines();
+        foreach (var creatureList in activeCreatures.Values)
         {
-            foreach (var creature in spawnedChasers)
+            foreach (var managedCreature in creatureList)
             {
-                if (creature != null)
-                    Destroy(creature);
+                if (managedCreature.gameObject != null)
+                {
+                    Destroy(managedCreature.gameObject);
+                }
             }
         }
+        
+        // Also destroy any remaining Mirelights that aren't in the tracked lists
+        foreach(var mirelight in Mirelight.AllMirelights)
+        {
+            if(mirelight != null) Destroy(mirelight.gameObject);
+        }
 
-        SpawnStraightChasers();
+        activeCreatures.Clear();
+        creatureConfigMap.Clear();
+        totalCreaturesAlive = 0;
+        currentDifficultyTierIndex = 0;
+        Start(); // Reruns the setup
     }
+    #endregion
 }
