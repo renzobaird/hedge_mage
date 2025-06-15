@@ -17,27 +17,25 @@ public class Mirelight : MonoBehaviour
 
     [Header("Component Links")]
     [Tooltip("Drag the child object that holds the Light 2D component here.")]
-    public Transform lightConeTransform; // --- NEW: A reference to our light object
+    public Transform lightConeTransform;
 
     private Animator animator;
     private Light2D lampLight; 
     private PlayerHealth playerHealth;
     private Transform playerTransform;
     private Vector3 originalPosition;
-    private Quaternion originalLightRotation; // --- MODIFIED: We now track the light's rotation
+    private Quaternion originalLightRotation;
 
     public bool IsIdle => currentState == State.Idle;
 
     private void Awake()
     {
         animator = GetComponent<Animator>();
-        // --- MODIFIED: Get the light from the specified child transform
         if (lightConeTransform != null)
         {
             lampLight = lightConeTransform.GetComponent<Light2D>(); 
         }
         originalPosition = transform.position;
-        // --- MODIFIED: Store the light's starting rotation, not the parent's
         if (lightConeTransform != null)
         {
             originalLightRotation = lightConeTransform.rotation;
@@ -86,7 +84,6 @@ public class Mirelight : MonoBehaviour
         Vector3 startPosition = transform.position;
         Vector3 targetPosition = playerTransform.position;
 
-        // --- MODIFIED: Rotate the lightConeTransform, not the parent transform ---
         Vector2 directionToPlayer = (targetPosition - startPosition).normalized;
         float angle = Mathf.Atan2(directionToPlayer.y, directionToPlayer.x) * Mathf.Rad2Deg;
         Quaternion attackRotation = Quaternion.Euler(0, 0, angle - 90);
@@ -122,7 +119,6 @@ public class Mirelight : MonoBehaviour
         while (elapsedTime < journeyDuration)
         {
             transform.position = Vector3.Lerp(afterAttackPos, originalPosition, elapsedTime / journeyDuration);
-            // --- MODIFIED: Rotate the lightConeTransform back to its original rotation ---
             if (lightConeTransform != null)
             {
                 lightConeTransform.rotation = Quaternion.Slerp(attackRotation, originalLightRotation, elapsedTime / journeyDuration);
@@ -141,8 +137,6 @@ public class Mirelight : MonoBehaviour
         currentState = State.Idle;
     }
     
-    // (The rest of the script is unchanged)
-    #region Unchanged Methods
     public void StartFlickering()
     {
         if (currentState == State.Idle)
@@ -170,5 +164,28 @@ public class Mirelight : MonoBehaviour
         if (animator) animator.SetBool("IsFlickering", false);
         if (animator) animator.SetBool("IsArmed", true);
     }
-    #endregion
+    
+    // --- GIZMOS ADDED BACK FOR DEBUGGING ---
+    private void OnDrawGizmos()
+    {
+        // Set the Gizmo color based on the current state to help debug
+        switch (currentState)
+        {
+            case State.Idle:
+                Gizmos.color = Color.gray;
+                break;
+            case State.Flickering:
+                Gizmos.color = Color.yellow;
+                break;
+            case State.Armed:
+                Gizmos.color = Color.red;
+                break;
+            case State.Attacking:
+                Gizmos.color = Color.magenta;
+                break;
+        }
+
+        // Draw a wire sphere to show the attack range, colored by its current state
+        Gizmos.DrawWireSphere(transform.position, attackRange);
+    }
 }
