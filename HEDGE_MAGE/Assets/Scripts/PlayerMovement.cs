@@ -5,10 +5,8 @@ public class PlayerMovement : MonoBehaviour
 {
     public float moveSpeed = 5f;
 
-    // --- NEW: A public field to link your player's light object ---
     [Header("Component Links")]
-    [Tooltip("Drag the child object that holds the player's Light 2D component here.")]
-    public Transform playerLightTransform;
+    public Transform playerLightTransform;  // Still assignable, but unused now
 
     private Vector2 movement;
     private Rigidbody2D rb;
@@ -64,16 +62,12 @@ public class PlayerMovement : MonoBehaviour
         movement.x = Input.GetAxisRaw("Horizontal");
         movement.y = Input.GetAxisRaw("Vertical");
 
-        // Your existing logic for tracking the last direction is perfect for this.
         if (movement != Vector2.zero)
         {
             lastMoveDirection = movement.normalized;
         }
 
         UpdateAnimatorMovement(movement);
-
-        // --- NEW: Call the method to update the light's direction ---
-        UpdateLightDirection();
     }
 
     void FixedUpdate()
@@ -87,48 +81,13 @@ public class PlayerMovement : MonoBehaviour
         rb.MovePosition(rb.position + movement.normalized * moveSpeed * Time.fixedDeltaTime);
     }
 
-    // --- NEW: This method contains all the logic for aiming the light cone ---
-    void UpdateLightDirection()
-    {
-        // First, make sure the light transform has been assigned in the Inspector
-        if (playerLightTransform == null) return;
-
-        // Check if horizontal movement is greater than vertical
-        if (Mathf.Abs(lastMoveDirection.x) > Mathf.Abs(lastMoveDirection.y))
-        {
-            if (lastMoveDirection.x > 0)
-            {
-                // Aim Right
-                playerLightTransform.rotation = Quaternion.Euler(0, 0, 0);
-            }
-            else
-            {
-                // Aim Left
-                playerLightTransform.rotation = Quaternion.Euler(0, 0, 180);
-            }
-        }
-        else // Otherwise, movement is primarily vertical
-        {
-            if (lastMoveDirection.y > 0)
-            {
-                // Aim Up
-                playerLightTransform.rotation = Quaternion.Euler(0, 0, 90);
-            }
-            else
-            {
-                // Aim Down
-                playerLightTransform.rotation = Quaternion.Euler(0, 0, -90);
-            }
-        }
-    }
-
     void UpdateAnimatorMovement(Vector2 moveInput)
     {
         if (animator != null)
         {
             animator.SetFloat("Horizontal", moveInput.x);
             animator.SetFloat("Vertical", moveInput.y);
-            
+
             float speed = moveInput.sqrMagnitude;
             animator.SetFloat("Speed", speed);
 
@@ -185,6 +144,7 @@ public class PlayerMovement : MonoBehaviour
         ToggleBookPopup();
     }
 }
+
 
 
 // using UnityEngine;

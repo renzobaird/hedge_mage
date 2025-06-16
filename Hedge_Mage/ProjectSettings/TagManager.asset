@@ -51,6 +51,12 @@ TagManager:
   - name: Obstacles
     uniqueID: 337677623
     locked: 0
+  - name: Pathway
+    uniqueID: 65639691
+    locked: 0
+  - name: Hedge
+    uniqueID: 2492784275
+    locked: 0
   - name: Letter
     uniqueID: 2141910193
     locked: 0

@@ -35,3 +35,4 @@ public class FlickeringLight2D : MonoBehaviour
         light2D.intensity = Mathf.Lerp(light2D.intensity, targetIntensity, Time.deltaTime * 10f);
     }
 }
+
