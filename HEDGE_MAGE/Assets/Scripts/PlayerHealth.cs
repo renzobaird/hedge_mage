@@ -7,6 +7,9 @@ public class PlayerHealth : MonoBehaviour
 {
     private AStarGridManager gridManager;
     public static PlayerHealth Instance;
+    public delegate void HealthChanged(int current, int max);
+    public event HealthChanged OnHealthChanged;
+
 
     [Header("Health Settings")]
     public int maxLives = 3;
@@ -26,6 +29,12 @@ public class PlayerHealth : MonoBehaviour
     [Header("Animation")]
     public Animator animator;
 
+<<<<<<< HEAD
+    public int MaxHealth { get; private set; }
+    public int CurrentHealth { get; private set; }
+    
+=======
+>>>>>>> parent of fb8d305 (adding health bar)
     private int currentLives;
     private int currentHealth;
     private float lastDamageTime = -10f;
@@ -90,8 +99,18 @@ public class PlayerHealth : MonoBehaviour
     {
         if (Time.time - lastDamageTime < damageCooldown || isDead) return;
 
+<<<<<<< HEAD
+        CurrentHealth -= damage;
+        lastDamageTime = Time.time;
+
+        Debug.Log($"Player took {damage} damage. Current Health is now: {CurrentHealth}");
+
+        OnHealthChanged?.Invoke(CurrentHealth, MaxHealth); // <-- Add this
+
+=======
         currentHealth -= damage;
         lastDamageTime = Time.time;
+>>>>>>> parent of fb8d305 (adding health bar)
         UpdateUI();
 
         if (currentHealth <= 0)
@@ -99,17 +118,28 @@ public class PlayerHealth : MonoBehaviour
             currentLives--;
             if (currentLives <= 0)
             {
+<<<<<<< HEAD
+                CurrentHealth = 0;
+                OnHealthChanged?.Invoke(CurrentHealth, MaxHealth); // Update again
+=======
                 currentHealth = 0;
                 UpdateUI();
+>>>>>>> parent of fb8d305 (adding health bar)
                 StartCoroutine(HandlePlayerDeath());
             }
             else
             {
+<<<<<<< HEAD
+                CurrentHealth = MaxHealth;
+                OnHealthChanged?.Invoke(CurrentHealth, MaxHealth); // Full restore
+=======
                 currentHealth = maxHealth;
+>>>>>>> parent of fb8d305 (adding health bar)
                 StartCoroutine(HandleRespawn());
             }
         }
     }
+
 
     private IEnumerator HandleRespawn()
     {
