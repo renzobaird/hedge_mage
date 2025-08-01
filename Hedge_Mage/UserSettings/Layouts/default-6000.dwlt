@@ -485,9 +485,9 @@ MonoBehaviour:
   m_SceneHierarchy:
     m_TreeViewState:
       scrollPos: {x: 0, y: 0}
-      m_SelectedIDs: 
-      m_LastClickedID: 0
-      m_ExpandedIDs: 0efbffff
+      m_SelectedIDs: 52b00000
+      m_LastClickedID: 45138
+      m_ExpandedIDs: 0efbffff8eb10000
       m_RenameOverlay:
         m_UserAcceptedRename: 0
         m_Name: 
@@ -1200,9 +1200,9 @@ MonoBehaviour:
   m_AudioPlay: 0
   m_DebugDrawModesUseInteractiveLightBakingData: 0
   m_Position:
-    m_Target: {x: -2.0179415, y: -0.3852231, z: 8311.441}
+    m_Target: {x: 5.5536695, y: -12.003536, z: 7733.711}
     speed: 2
-    m_Value: {x: -1.8816264, y: -0.6432481, z: 7951.1113}
+    m_Value: {x: 5.822278, y: -11.706256, z: 7398.1265}
   m_RenderMode: 0
   m_CameraMode:
     drawMode: 0
@@ -1238,7 +1238,7 @@ MonoBehaviour:
       m_Size: {x: 1, y: 1}
     zGrid:
       m_Fade:
-        m_Target: 1
+        m_Target: 0
         speed: 2
         m_Value: 1
       m_Color: {r: 0.5, g: 0.5, b: 0.5, a: 0.4}
@@ -1252,9 +1252,9 @@ MonoBehaviour:
     speed: 2
     m_Value: {x: 0, y: 0, z: 0, w: 1}
   m_Size:
-    m_Target: 22.874798
+    m_Target: 21.27119
     speed: 2
-    m_Value: 21.88976
+    m_Value: 20.355206
   m_Ortho:
     m_Target: 1
     speed: 2
