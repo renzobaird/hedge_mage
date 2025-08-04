@@ -42,11 +42,17 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Default
+    uniqueID: 0
+    locked: 0
   - name: Background
     uniqueID: 3556464591
     locked: 0
-  - name: Default
-    uniqueID: 0
+  - name: Dynamic
+    uniqueID: 3178462243
+    locked: 0
+  - name: UI
+    uniqueID: 3012231225
     locked: 0
   - name: Obstacles
     uniqueID: 337677623
