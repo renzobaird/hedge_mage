@@ -8,6 +8,7 @@ TagManager:
   - KillZone
   - LevelEndTrigger
   - Letter
+  - Fountain
   layers:
   - Default
   - TransparentFX

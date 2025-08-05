@@ -143,6 +143,11 @@ public class PlayerMovement : MonoBehaviour
         Debug.Log("Book button clicked!");
         ToggleBookPopup();
     }
+
+    public Vector2 GetLastMoveDirection()
+    {
+        return lastMoveDirection;
+    }
 }
 
 
