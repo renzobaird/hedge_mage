@@ -90,6 +90,7 @@ public class PlayerHealth : MonoBehaviour
     {
         if (Time.time - lastDamageTime < damageCooldown || isDead) return;
 
+        Debug.Log($"PlayerHealth.TakeDamage called! Damage: {damage}, CurrentHealth before: {currentHealth}");
         currentHealth -= damage;
         lastDamageTime = Time.time;
         UpdateUI();

@@ -64,8 +64,14 @@ public class StraightChaser : BaseCreature
             return;
         }
 
+        if (player == null)
+        {
+            player = GameObject.FindGameObjectWithTag("Player");
+        }
         if (player != null)
+        {
             playerHealth = player.GetComponent<PlayerHealth>();
+        }
 
         currentState = CreatureState.Wandering;
         StartWandering();
@@ -196,12 +202,23 @@ public class StraightChaser : BaseCreature
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (currentState == CreatureState.Cooldown) return;
+        // No longer used for damage logic
+        // Damage logic moved to OnCollisionStay2D
 
-        if (collision.gameObject.CompareTag("Player") && playerHealth != null && !playerHealth.IsDead)
+    }
+
+    private void OnCollisionStay2D(Collision2D collision)
+    {
+        if (collision.gameObject.CompareTag("Player"))
         {
-            playerHealth.TakeDamage(Mathf.RoundToInt(currentDamage));
-            EnterCooldownState();
+            if (playerHealth == null)
+            {
+                playerHealth = collision.gameObject.GetComponent<PlayerHealth>();
+            }
+            if (playerHealth != null && !playerHealth.IsDead)
+            {
+                playerHealth.TakeDamage(Mathf.RoundToInt(currentDamage));
+            }
         }
     }
     

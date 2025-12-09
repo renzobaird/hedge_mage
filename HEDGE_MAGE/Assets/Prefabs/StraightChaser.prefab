@@ -97,7 +97,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2987520370084053484}
   - component: {fileID: 3703327530222693161}
-  - component: {fileID: 9027915603207483218}
+  - component: {fileID: 3590295420737606288}
   - component: {fileID: 8151791057037428648}
   - component: {fileID: 1756443589757083063}
   m_Layer: 7
@@ -146,12 +146,12 @@ Rigidbody2D:
   m_ExcludeLayers:
     serializedVersion: 2
     m_Bits: 0
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_SleepingMode: 1
   m_CollisionDetection: 1
   m_Constraints: 4
---- !u!61 &9027915603207483218
-BoxCollider2D:
+--- !u!70 &3590295420737606288
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -184,18 +184,9 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.001054965, y: 0.03495835}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.10890706, y: 0.0708084}
-  m_EdgeRadius: 0
+  m_Offset: {x: 0, y: 0.03}
+  m_Size: {x: 0.1, y: 0.07}
+  m_Direction: 1
 --- !u!114 &8151791057037428648
 MonoBehaviour:
   m_ObjectHideFlags: 0
