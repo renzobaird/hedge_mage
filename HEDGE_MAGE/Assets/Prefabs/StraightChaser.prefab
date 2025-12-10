@@ -206,6 +206,8 @@ MonoBehaviour:
   waypointProximity: 0.2
   wanderRadius: 8
   attackRange: 1.25
+  wanderSpeed: 2.5
+  chargeSpeed: 5
   tilesForTier2Boost: 2
   tilesForTier3Boost: 3
   speedTier1: 2.5
@@ -217,8 +219,8 @@ MonoBehaviour:
   cooldownAfterHit: 6
   showGizmos: 1
   wanderPathColor: {r: 0, g: 1, b: 1, a: 1}
-  chasePathColor: {r: 1, g: 0.14646265, b: 0, a: 1}
-  attackRangeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  chasePathColor: {r: 1, g: 0.38365346, b: 0, a: 1}
+  attackRangeColor: {r: 1, g: 0.18271318, b: 0.015686274, a: 1}
   waypointGizmoRadius: 0.1
 --- !u!95 &1756443589757083063
 Animator:

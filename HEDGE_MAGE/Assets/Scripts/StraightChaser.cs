@@ -22,10 +22,15 @@ public class StraightChaser : BaseCreature
 
     [Header("Combat Escalation & Attack")]
     public float attackRange = 2.0f;
+    [Tooltip("Speed while wandering (slow, heavy minotaur movement)")]
+    public float wanderSpeed = 2.5f;
+    [Tooltip("Speed while charging/attacking the player (raging bull)")]
+    public float chargeSpeed = 13f;
+    [Space(5)]
     public int tilesForTier2Boost = 2;
     public int tilesForTier3Boost = 4;
     [Space(5)]
-    public float speedTier1 = 4f;
+    public float speedTier1 = 4f; // Used for legacy tier logic only
     public float damageTier1 = 10f;
     [Space(5)]
     public float speedTier2 = 6f;
@@ -183,23 +188,38 @@ public class StraightChaser : BaseCreature
         }
         
         Vector3 targetWaypoint = path[currentWaypointIndex];
-        Vector2 direction = targetWaypoint - transform.position;
-        Vector2 moveVelocity;
+        Vector2 toWaypoint = (targetWaypoint - transform.position);
+        float distance = toWaypoint.magnitude;
+        Vector2 desiredDirection = toWaypoint.normalized;
+        Vector2 currentVelocity = rb.linearVelocity;
 
-        if (Mathf.Abs(direction.x) > Mathf.Abs(direction.y))
-            moveVelocity = new Vector2(Mathf.Sign(direction.x), 0);
+        // Minotaur-like dynamics: slow, heavy wander; raging charge when chasing
+        // Use explicit inspector fields for speeds
+        float wanderMoveSpeed = wanderSpeed;
+        float chargeMoveSpeed = chargeSpeed;
+        float smoothing = (currentState == CreatureState.Chasing) ? 0.15f : 0.45f;
+        Vector2 smoothDirection = Vector2.Lerp(lastMoveDirection, desiredDirection, smoothing).normalized;
+
+        if (currentState == CreatureState.Chasing)
+        {
+            // Raging charge: fast, direct, less smoothing
+            rb.linearVelocity = smoothDirection * chargeMoveSpeed;
+        }
         else
-            moveVelocity = new Vector2(0, Mathf.Sign(direction.y));
+        {
+            // Heavy wander: slow, more smoothing
+            rb.linearVelocity = smoothDirection * wanderMoveSpeed;
+        }
 
-        if (moveVelocity != lastMoveDirection)
+        // Track straight moves for tier logic
+        if (Vector2.Dot(desiredDirection, lastMoveDirection) < 0.98f)
         {
             consecutiveStraightMoves = 1;
         }
-        lastMoveDirection = moveVelocity;
+        lastMoveDirection = smoothDirection;
 
-        rb.linearVelocity = moveVelocity * currentSpeed;
-
-        if (Vector2.Distance(transform.position, targetWaypoint) < waypointProximity)
+        // Advance waypoint if close enough
+        if (distance < waypointProximity)
         {
             currentWaypointIndex++;
             if (currentState == CreatureState.Chasing)
@@ -234,15 +254,15 @@ public class StraightChaser : BaseCreature
             // Advanced avoidance: mark collision node as temporarily unwalkable
             if (gridManager != null)
             {
-                gridManager.SetNodeTemporarilyUnwalkable(collision.transform.position, 1.0f);
+                gridManager.SetNodeTemporarilyUnwalkable(collision.transform.position, 0.5f); // Shorter block duration
             }
-            // Nudge away
+            // Much faster nudge
             Vector2 away = (transform.position - collision.transform.position).normalized;
-            rb.AddForce(away * 100f, ForceMode2D.Impulse); // Stronger nudge
+            rb.AddForce(away * 300f, ForceMode2D.Impulse); // Much stronger nudge
 
             // Track how many frames stuck
             stuckFrames++;
-            if (stuckFrames > 10)
+            if (stuckFrames > 3) // React after fewer frames
             {
                 // If stuck for several frames, detour to a random walkable node
                 if (gridManager != null)
@@ -255,7 +275,7 @@ public class StraightChaser : BaseCreature
                     }
                 }
             }
-            else if (Time.time > lastPathRequestTime + 0.5f)
+            else if (Time.time > lastPathRequestTime + 0.15f) // Much faster path recalc
             {
                 lastPathRequestTime = Time.time;
                 Vector3 target = (currentState == CreatureState.Chasing && player != null) ? player.transform.position : (path != null && path.Count > 0 ? path[path.Count - 1] : transform.position);
