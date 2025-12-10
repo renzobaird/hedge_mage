@@ -9,6 +9,7 @@ TagManager:
   - LevelEndTrigger
   - Letter
   - Fountain
+  - Decor
   layers:
   - Default
   - TransparentFX

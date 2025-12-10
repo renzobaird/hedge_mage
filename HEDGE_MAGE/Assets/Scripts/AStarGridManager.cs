@@ -7,6 +7,35 @@ using System.Collections.Generic;
 // ===================================================================================
 public class AStarGridManager : MonoBehaviour
 {
+    // --- Dynamic avoidance support ---
+    private HashSet<Node> temporarilyUnwalkableNodes = new HashSet<Node>();
+
+    /// <summary>
+    /// Mark a node at world position as temporarily unwalkable (for dynamic avoidance).
+    /// </summary>
+    public void SetNodeTemporarilyUnwalkable(Vector3 worldPosition, float duration = 1.0f)
+    {
+        Node node = NodeFromWorldPoint(worldPosition);
+        if (node != null && node.walkable && !temporarilyUnwalkableNodes.Contains(node))
+        {
+            temporarilyUnwalkableNodes.Add(node);
+            node.walkable = false;
+            StartCoroutine(ResetNodeWalkableAfterDelay(node, duration));
+        }
+    }
+
+    private System.Collections.IEnumerator ResetNodeWalkableAfterDelay(Node node, float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        node.walkable = true;
+        temporarilyUnwalkableNodes.Remove(node);
+    }
+    // Visualize grid and paths in the editor
+    public bool showGridGizmos = true;
+    public Color walkableColor = Color.white;
+    public Color unwalkableColor = Color.red;
+    public Color pathColor = Color.green;
+    private List<Node> lastPathNodes = null;
     public Tilemap walkableTilemap;
     public Tilemap unwalkableTilemap;
 
@@ -14,6 +43,40 @@ public class AStarGridManager : MonoBehaviour
     private int gridSizeX, gridSizeY;
     private Vector3Int gridOrigin;
     private List<Node> walkableNodesCache; // --- NEW: Cache for walkable nodes
+
+    // Public API for enemy queries
+    public bool IsWorldPositionWalkable(Vector3 worldPosition)
+    {
+        Node node = NodeFromWorldPoint(worldPosition);
+        return node != null && node.walkable && !temporarilyUnwalkableNodes.Contains(node);
+    }
+
+    public bool IsGridIndexWalkable(int x, int y)
+    {
+        if (x >= 0 && x < gridSizeX && y >= 0 && y < gridSizeY)
+        {
+            Node node = grid[x, y];
+            return node.walkable && !temporarilyUnwalkableNodes.Contains(node);
+        }
+        return false;
+    }
+
+    public Vector2Int GetGridSize()
+    {
+        return new Vector2Int(gridSizeX, gridSizeY);
+    }
+
+    public Node GetNodeByGridIndex(int x, int y)
+    {
+        if (x >= 0 && x < gridSizeX && y >= 0 && y < gridSizeY)
+            return grid[x, y];
+        return null;
+    }
+
+    public List<Node> GetAllWalkableNodes()
+    {
+        return new List<Node>(walkableNodesCache);
+    }
 
     void Awake()
     {
@@ -74,6 +137,7 @@ public class AStarGridManager : MonoBehaviour
 
         if (startNode == null || targetNode == null || !startNode.walkable)
         {
+            lastPathNodes = null;
             return null;
         }
 
@@ -86,6 +150,7 @@ public class AStarGridManager : MonoBehaviour
             }
             else
             {
+                lastPathNodes = null;
                 return null;
             }
         }
@@ -101,6 +166,7 @@ public class AStarGridManager : MonoBehaviour
 
             if (currentNode == targetNode)
             {
+                lastPathNodes = RetracePathNodes(startNode, targetNode);
                 return RetracePath(startNode, targetNode);
             }
 
@@ -125,7 +191,7 @@ public class AStarGridManager : MonoBehaviour
                 }
             }
         }
-        
+        lastPathNodes = null;
         return null;
     }
     
@@ -188,21 +254,54 @@ public class AStarGridManager : MonoBehaviour
     {
         List<Node> pathNodes = new List<Node>();
         Node currentNode = endNode;
-
         while (currentNode != startNode)
         {
             pathNodes.Add(currentNode);
             currentNode = currentNode.parent;
         }
         pathNodes.Reverse();
-
         List<Vector3> waypoints = new List<Vector3>();
         foreach(Node node in pathNodes)
         {
             waypoints.Add(node.worldPosition);
         }
-        
         return waypoints;
+    }
+
+    private List<Node> RetracePathNodes(Node startNode, Node endNode)
+    {
+        List<Node> pathNodes = new List<Node>();
+        Node currentNode = endNode;
+        while (currentNode != startNode)
+        {
+            pathNodes.Add(currentNode);
+            currentNode = currentNode.parent;
+        }
+        pathNodes.Reverse();
+        return pathNodes;
+    }
+
+    // Draw grid and last path in the editor
+    void OnDrawGizmos()
+    {
+        if (!showGridGizmos || grid == null) return;
+        for (int x = 0; x < gridSizeX; x++)
+        {
+            for (int y = 0; y < gridSizeY; y++)
+            {
+                Node node = grid[x, y];
+                Gizmos.color = node.walkable ? walkableColor : unwalkableColor;
+                Gizmos.DrawCube(node.worldPosition, Vector3.one * 0.3f);
+            }
+        }
+        if (lastPathNodes != null)
+        {
+            Gizmos.color = pathColor;
+            foreach (Node node in lastPathNodes)
+            {
+                Gizmos.DrawSphere(node.worldPosition, 0.2f);
+            }
+        }
     }
 
     // --- NEW METHOD to find a random walkable tile ---

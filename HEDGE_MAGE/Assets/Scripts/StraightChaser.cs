@@ -1,8 +1,12 @@
+
 using UnityEngine;
+using System.Collections;
 using System.Collections.Generic;
 
 public class StraightChaser : BaseCreature
 {
+    // Track stuck frames for advanced avoidance
+    private int stuckFrames = 0;
     private enum CreatureState { Wandering, Chasing, Cooldown }
     private CreatureState currentState;
 
@@ -117,6 +121,11 @@ public class StraightChaser : BaseCreature
             }
             FollowPath();
         }
+        // Reset stuck frame counter if not colliding
+        if (rb.linearVelocity.magnitude > 0.1f)
+        {
+            stuckFrames = 0;
+        }
     }
     
     private void UpdateSpeedAndDamageTier()
@@ -218,6 +227,39 @@ public class StraightChaser : BaseCreature
             if (playerHealth != null && !playerHealth.IsDead)
             {
                 playerHealth.TakeDamage(Mathf.RoundToInt(currentDamage));
+            }
+        }
+        else if (collision.gameObject.CompareTag("Decor") || (collision.gameObject.CompareTag("Enemy") && collision.gameObject != this.gameObject))
+        {
+            // Advanced avoidance: mark collision node as temporarily unwalkable
+            if (gridManager != null)
+            {
+                gridManager.SetNodeTemporarilyUnwalkable(collision.transform.position, 1.0f);
+            }
+            // Nudge away
+            Vector2 away = (transform.position - collision.transform.position).normalized;
+            rb.AddForce(away * 100f, ForceMode2D.Impulse); // Stronger nudge
+
+            // Track how many frames stuck
+            stuckFrames++;
+            if (stuckFrames > 10)
+            {
+                // If stuck for several frames, detour to a random walkable node
+                if (gridManager != null)
+                {
+                    Node detour = gridManager.GetRandomWalkableNode();
+                    if (detour != null)
+                    {
+                        RequestPathTo(detour.worldPosition);
+                        stuckFrames = 0;
+                    }
+                }
+            }
+            else if (Time.time > lastPathRequestTime + 0.5f)
+            {
+                lastPathRequestTime = Time.time;
+                Vector3 target = (currentState == CreatureState.Chasing && player != null) ? player.transform.position : (path != null && path.Count > 0 ? path[path.Count - 1] : transform.position);
+                RequestPathTo(target);
             }
         }
     }
