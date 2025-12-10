@@ -95,6 +95,16 @@ public class PlayerHealth : MonoBehaviour
         lastDamageTime = Time.time;
         UpdateUI();
 
+        // Trigger screen shake
+        var camFollow = FindFirstObjectByType<CameraFollow>();
+        if (camFollow != null)
+            camFollow.Shake();
+
+        // Trigger candle snuff/relight effect
+        var candle = GetComponentInChildren<FlickeringLight2D>();
+        if (candle != null)
+            candle.SnuffAndRelight();
+
         if (currentHealth <= 0)
         {
             currentLives--;
