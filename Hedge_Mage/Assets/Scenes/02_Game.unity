@@ -1531,7 +1531,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &263878319
 Transform:
   m_ObjectHideFlags: 0
@@ -19079,7 +19079,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!114 &1073944930
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20201,7 +20201,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   creatureConfigs:
-  - enabled: 1
+  - enabled: 0
     creatureName: StraightChaser
     creaturePrefab: {fileID: 8006780424537518827, guid: fb6e806b95a61264caaa5a3180b9afbf, type: 3}
     maxAlive: 1
@@ -20216,7 +20216,7 @@ MonoBehaviour:
     enableLifetimeRespawn: 1
     minLifetime: 45
     maxLifetime: 75
-  mirelightEnabled: 0
+  mirelightEnabled: 1
   mirelightPrefab: {fileID: 4853918066849092202, guid: 341f0a9ba1ffcbc4dab17b85c2e94775, type: 3}
   mirelightSpawnPoints:
   - {fileID: 122832028}
@@ -20244,8 +20244,8 @@ MonoBehaviour:
   - {fileID: 1552589078}
   - {fileID: 1306291976}
   mirelightCount: 24
-  minMirelightActivationTime: 15
-  maxMirelightActivationTime: 60
+  minMirelightActivationTime: 3
+  maxMirelightActivationTime: 5
   flickerDuration: 5
   difficultyTiers:
   - tierName: Initial Wave
