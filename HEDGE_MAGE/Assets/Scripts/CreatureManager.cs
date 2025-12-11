@@ -15,6 +15,9 @@ public class ManagedCreature
 [System.Serializable]
 public class CreatureSpawnConfig
 {
+    [Header("Debug/Testing")]
+    [Tooltip("Enable this creature for spawning and testing")]
+    public bool enabled = true;
     public string creatureName;
     public GameObject creaturePrefab;
     public int maxAlive = 5;
@@ -47,6 +50,8 @@ public class CreatureManager : MonoBehaviour
     public List<CreatureSpawnConfig> creatureConfigs;
 
     [Header("Mirelight Director Settings")]
+    [Tooltip("Enable Mirelight spawning and events for testing")]
+    public bool mirelightEnabled = true;
     public GameObject mirelightPrefab;
     public Transform[] mirelightSpawnPoints;
     public int mirelightCount = 5;
@@ -77,7 +82,11 @@ public class CreatureManager : MonoBehaviour
     {
         difficultyTiers.Sort((a, b) => a.timeToActivate.CompareTo(b.timeToActivate));
         
-        PlaceInitialMirelights();
+        if (mirelightEnabled)
+        {
+            PlaceInitialMirelights();
+            StartCoroutine(MirelightActivationCycle());
+        }
         StartContinuousSpawning();
         
         StartCoroutine(MirelightActivationCycle());
@@ -151,6 +160,7 @@ public class CreatureManager : MonoBehaviour
     {
         foreach (var config in creatureConfigs)
         {
+            if (!config.enabled) continue;
             if (!activeCreatures.ContainsKey(config.creatureName))
             {
                 activeCreatures.Add(config.creatureName, new List<ManagedCreature>());
@@ -177,13 +187,14 @@ public class CreatureManager : MonoBehaviour
         }
         
         // --- MODIFIED: Replaced the faulty Mirelight loop with a safe, backwards for-loop ---
-        for (int i = Mirelight.AllMirelights.Count - 1; i >= 0; i--)
+        if (mirelightEnabled)
         {
-            if (Mirelight.AllMirelights[i] != null)
+            for (int i = Mirelight.AllMirelights.Count - 1; i >= 0; i--)
             {
-                // This is now safe. Destroying the object will remove it from the list,
-                // but it won't affect the loop's next index because we are counting down.
-                Destroy(Mirelight.AllMirelights[i].gameObject);
+                if (Mirelight.AllMirelights[i] != null)
+                {
+                    Destroy(Mirelight.AllMirelights[i].gameObject);
+                }
             }
         }
 

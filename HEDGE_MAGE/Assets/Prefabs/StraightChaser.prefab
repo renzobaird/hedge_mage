@@ -117,7 +117,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 468.336, y: 209.023, z: 0.09198664}
-  m_LocalScale: {x: 6, y: 6, z: 6}
+  m_LocalScale: {x: 8, y: 8, z: 8}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 118674783140220029}
@@ -184,8 +184,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.03}
-  m_Size: {x: 0.1, y: 0.07}
+  m_Offset: {x: 0, y: 0.035}
+  m_Size: {x: 0.0001, y: 0.07}
   m_Direction: 1
 --- !u!114 &8151791057037428648
 MonoBehaviour:
@@ -203,6 +203,9 @@ MonoBehaviour:
   moveSpeed: 2.5
   damage: 25
   maxLifeDuration: -1
+  wanderSmoothing: 0.45
+  chaseSmoothing: 0.002
+  straightMoveDotThreshold: 0.9
   waypointProximity: 0.2
   wanderRadius: 8
   attackRange: 1.25
@@ -212,9 +215,9 @@ MonoBehaviour:
   tilesForTier3Boost: 3
   speedTier1: 2.5
   damageTier1: 10
-  speedTier2: 4
+  speedTier2: 3.8
   damageTier2: 18
-  speedTier3: 6.5
+  speedTier3: 5
   damageTier3: 30
   cooldownAfterHit: 6
   showGizmos: 1
