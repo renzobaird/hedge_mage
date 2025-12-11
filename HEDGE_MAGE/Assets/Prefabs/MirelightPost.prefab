@@ -129,7 +129,7 @@ Transform:
   m_GameObject: {fileID: 4853918066849092202}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.4802209, y: 2.9520764, z: -0.039446563}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -153,6 +153,19 @@ MonoBehaviour:
   pounceSpeed: 10
   pounceDamage: 40
   lightConeTransform: {fileID: 1586083215075517262}
+  flickerSpeedMin: 0.5
+  flickerSpeedMax: 4.01
+  flickerIntensityMinMin: 0.08
+  flickerIntensityMinMax: 0.428
+  flickerIntensityMaxMin: 0.85
+  flickerIntensityMaxMax: 1.343
+  blackoutChanceMin: 0.0054
+  blackoutChanceMax: 0.0404
+  flickerFrequencyMin: 0.5
+  flickerFrequencyMax: 1.5
+  armedTimeout: 60
+  maxAttackersPerCycle: 1
+  cycleCooldown: 10
 --- !u!95 &5525020355809383894
 Animator:
   serializedVersion: 7

@@ -20244,9 +20244,9 @@ MonoBehaviour:
   - {fileID: 1552589078}
   - {fileID: 1306291976}
   mirelightCount: 24
-  minMirelightActivationTime: 3
-  maxMirelightActivationTime: 5
-  flickerDuration: 5
+  minMirelightActivationTime: 15
+  maxMirelightActivationTime: 45
+  flickerDuration: 10
   difficultyTiers:
   - tierName: Initial Wave
     timeToActivate: 0
