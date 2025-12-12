@@ -20252,10 +20252,10 @@ MonoBehaviour:
     timeToActivate: 0
     maxTotalCreatures: 1
   - tierName: Things Get Serious
-    timeToActivate: 45
+    timeToActivate: 90
     maxTotalCreatures: 2
   - tierName: Overwhelm
-    timeToActivate: 75
+    timeToActivate: 120
     maxTotalCreatures: 3
 --- !u!4 &1340195974
 Transform:

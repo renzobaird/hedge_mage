@@ -112,7 +112,7 @@ GameObject:
   - component: {fileID: 2167121762977020580}
   - component: {fileID: 6097331300630707512}
   - component: {fileID: 5525020355809383894}
-  - component: {fileID: 5362940703347967266}
+  - component: {fileID: -1454193063034667229}
   m_Layer: 7
   m_Name: MirelightPost
   m_TagString: Enemy
@@ -135,6 +135,7 @@ Transform:
   m_Children:
   - {fileID: 6061402928878894633}
   - {fileID: 1586083215075517262}
+  - {fileID: 3357975942492281832}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6097331300630707512
@@ -149,10 +150,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 28e1e8d25b3b5094980a505276db2c25, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  aimTime: 3
   attackRange: 3
   pounceSpeed: 10
   pounceDamage: 40
   lightConeTransform: {fileID: 1586083215075517262}
+  attackPoint: {fileID: 3357975942492281832}
   flickerSpeedMin: 0.5
   flickerSpeedMax: 4.01
   flickerIntensityMinMin: 0.08
@@ -188,8 +191,8 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!61 &5362940703347967266
-BoxCollider2D:
+--- !u!70 &-1454193063034667229
+CapsuleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -222,18 +225,40 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.001003921, y: 0.18542016}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0, y: 0}
-    oldSize: {x: 0, y: 0}
-    newSize: {x: 0, y: 0}
-    adaptiveTilingThreshold: 0
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 0.3827635, y: 0.374501}
-  m_EdgeRadius: 0
+  m_Offset: {x: 0, y: 0.39}
+  m_Size: {x: 0.4, y: 0.76}
+  m_Direction: 0
+--- !u!1 &7525605558733047138
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3357975942492281832}
+  m_Layer: 7
+  m_Name: Attack Point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3357975942492281832
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7525605558733047138}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2167121762977020580}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8260984684610200608
 GameObject:
   m_ObjectHideFlags: 0
@@ -259,7 +284,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8260984684610200608}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: 0.99998933, w: -0.0046194517}
+  m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
   m_LocalPosition: {x: 0, y: 1.673, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

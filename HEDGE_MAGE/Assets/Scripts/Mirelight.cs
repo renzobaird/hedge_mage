@@ -5,6 +5,23 @@ using UnityEngine.Rendering.Universal;
 
 public class Mirelight : MonoBehaviour
 {
+    [Header("Flicker State Control")]
+    [Tooltip("How long to stay in Flickering state before transitioning (seconds)")]
+    public float flickerDuration = 5f;
+    private float flickerTimerState = 0f;
+
+    [Header("State Timers")]
+    [Tooltip("How long to stay in Enlighten state before Flickering (seconds)")]
+    public float enlightenDuration = 30f;
+    [Tooltip("How long to pause in Idle, Armed, or Attacking before returning to Enlighten (seconds)")]
+    public float postStatePause = 5f;
+
+    private float enlightenTimer = 0f;
+    private float postStateTimer = 0f;
+
+    [Header("Attack Timing")]
+    [Tooltip("How long the light aims at the player before pouncing (seconds)")]
+    public float aimTime = 0.5f;
     // Flicker horror variables
     private float flickerSeed;
     private float flickerSpeed;
@@ -12,8 +29,8 @@ public class Mirelight : MonoBehaviour
     private float blackoutDuration = 0f;
     public static List<Mirelight> AllMirelights = new List<Mirelight>();
 
-    private enum State { Idle, Flickering, Armed, Attacking }
-    private State currentState = State.Idle;
+    private enum State { Enlighten, Idle, Flickering, Armed, Attacking }
+    private State currentState = State.Enlighten;
 
     [Header("Mirelight Settings")]
     public float attackRange = 4f;
@@ -102,31 +119,67 @@ public class Mirelight : MonoBehaviour
 
     private void Start()
     {
+        flickerTimerState = 0f;
+        enlightenTimer = 0f;
+        postStateTimer = 0f;
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
             playerTransform = playerObj.transform;
             playerHealth = playerObj.GetComponent<PlayerHealth>();
         }
-        if(lampLight) lampLight.enabled = true;
+        // All lights ON at game start (Enlighten state)
+        if (lampLight) {
+            lampLight.enabled = true;
+            lampLight.intensity = 1f;
+        }
     }
 
     private void Update()
     {
-        // Advance per-instance flicker timer
-        flickerTimer += Time.deltaTime * flickerSpeed * flickerFrequency;
-        if (currentState == State.Flickering)
+        if (currentState == State.Enlighten)
         {
+            // Enlighten: lights ON, no flicker
+            if (lampLight && !lampLight.enabled) lampLight.enabled = true;
+            if (lampLight) lampLight.intensity = 1f;
+            enlightenTimer += Time.deltaTime;
+            if (enlightenTimer >= enlightenDuration)
+            {
+                enlightenTimer = 0f;
+                StartFlickering();
+            }
+        }
+        else if (currentState == State.Flickering)
+        {
+            flickerTimer += Time.deltaTime * flickerSpeed * flickerFrequency;
+            if (lampLight && !lampLight.enabled) lampLight.enabled = true;
             HandleFlicker();
+            flickerTimerState += Time.deltaTime;
+            if (flickerTimerState >= flickerDuration)
+            {
+                flickerTimerState = 0f;
+                // Check for player in range to decide next state
+                if (playerTransform != null && Vector2.Distance(transform.position, playerTransform.position) < attackRange)
+                {
+                    // Go to Armed if player in range
+                    currentState = State.Armed;
+                    armedTimer = 0f;
+                    if (lampLight && lampLight.enabled) lampLight.enabled = false;
+                    if (animator) animator.SetBool("IsFlickering", false);
+                    if (animator) animator.SetBool("IsArmed", true);
+                }
+                else
+                {
+                    // Otherwise go to Idle
+                    StopFlickering();
+                }
+            }
         }
-        else if (lampLight && lampLight.intensity != 1f)
+        else if (currentState == State.Armed)
         {
-            lampLight.intensity = 1f;
-        }
-        if (currentState == State.Armed)
-        {
+            // Lamp is OFF in Armed except when aiming (handled in AttackSequence)
             armedTimer += Time.deltaTime;
-            if (lampLight) lampLight.enabled = false;
+            if (lampLight && lampLight.enabled) lampLight.enabled = false;
             // Only allow one attacker at a time
             if (!isAnyMirelightAttacking)
             {
@@ -135,13 +188,30 @@ public class Mirelight : MonoBehaviour
             if (armedTimer >= armedTimeout)
             {
                 currentState = State.Idle;
-                if (lampLight) lampLight.enabled = true;
+                if (lampLight && lampLight.enabled) lampLight.enabled = false;
                 if (animator) animator.SetBool("IsArmed", false);
+                postStateTimer = 0f;
+            }
+            else
+            {
+                postStateTimer += Time.deltaTime;
+                if (postStateTimer >= postStatePause)
+                {
+                    postStateTimer = 0f;
+                    SetEnlighten();
+                }
             }
         }
-        if (currentState == State.Armed || currentState == State.Attacking)
+        else if (currentState == State.Idle)
         {
-            if (lampLight) lampLight.enabled = false;
+            // Idle: lamp always OFF, no flicker
+            if (lampLight && lampLight.enabled) lampLight.enabled = false;
+            postStateTimer += Time.deltaTime;
+            if (postStateTimer >= postStatePause)
+            {
+                postStateTimer = 0f;
+                SetEnlighten();
+            }
         }
     }
 
@@ -209,55 +279,86 @@ public class Mirelight : MonoBehaviour
     }
 
     private IEnumerator AttackSequence()
+        // When Attacking ends, after the normal reset, start postStateTimer for Enlighten
     {
+        // SAFETY: If in Flickering, stop it before attacking
+        if (currentState == State.Flickering)
+        {
+            StopFlickering();
+        }
         currentState = State.Attacking;
         isAnyMirelightAttacking = true;
-        if (lampLight) lampLight.enabled = false;
         if (animator) animator.SetTrigger("Transform");
-        yield return new WaitForSeconds(0.25f); 
+
+        // 1. Enable lampLight, aim/follow player for aimTime seconds (no flicker, always intensity 1)
+        if (lampLight) {
+            lampLight.enabled = true;
+            lampLight.intensity = 1f;
+            float aimElapsed = 0f;
+            while (aimElapsed < aimTime)
+            {
+                aimElapsed += Time.deltaTime;
+                // Force light to full intensity, no flicker
+                lampLight.intensity = 1f;
+                if (lightConeTransform && playerTransform)
+                {
+                    Vector3 dir = (playerTransform.position - lightConeTransform.position).normalized;
+                    float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                    // For z=180 default (down), subtract 90 so cone points toward player
+                    angle -= 90f;
+                    Quaternion targetRot = Quaternion.Euler(0, 0, angle);
+                    lightConeTransform.rotation = Quaternion.Slerp(lightConeTransform.rotation, targetRot, 0.5f);
+                }
+                yield return null;
+            }
+        } else {
+            float aimElapsed = 0f;
+            while (aimElapsed < aimTime) {
+                aimElapsed += Time.deltaTime;
+                yield return null;
+            }
+        }
+        // 2. Disable lampLight for the lunge/attack
+        if (lampLight) lampLight.enabled = false;
 
         Vector3 startPosition = transform.position;
         Vector3 retreatPosition = startPosition;
 
-        // Track and home in on the player during the lunge
-        float travelTime = Vector2.Distance(startPosition, playerTransform.position) / pounceSpeed;
+        // Track and home in on the player during the lunge, but stop just short
+        float stopDistance = 0.5f; // Distance to stop before reaching the player
+        Vector3 playerPos = playerTransform.position;
+        Vector3 dirToPlayer = (playerPos - startPosition).normalized;
+        Vector3 lungeTarget = playerPos - dirToPlayer * stopDistance;
+        float lungeDistance = Vector3.Distance(startPosition, lungeTarget);
+        float travelTime = lungeDistance / pounceSpeed;
         float elapsedTime = 0f;
         while (elapsedTime < travelTime)
         {
             elapsedTime += Time.deltaTime;
             float t = elapsedTime / travelTime;
             t = t * t * (3f - 2f * t); // Smooth step
-            Vector3 currentTarget = playerTransform.position;
-            transform.position = Vector3.Lerp(startPosition, currentTarget, t);
+            transform.position = Vector3.Lerp(startPosition, lungeTarget, t);
             yield return null;
         }
-        transform.position = playerTransform.position;
+        transform.position = lungeTarget;
 
-        // Debug: log attack parameters
+        // Use tag-based check for robust player damage
         Vector2 attackOrigin = attackPoint ? (Vector2)attackPoint.position : (Vector2)transform.position;
-        Debug.Log($"Mirelight attack: origin={attackOrigin}, range={attackRange}, playerPos={playerTransform.position}, playerLayer={playerTransform.gameObject.layer}, playerName={playerTransform.gameObject.name}");
         Collider2D[] hits = Physics2D.OverlapCircleAll(attackOrigin, attackRange);
         foreach (var c in hits)
         {
-            Debug.Log($"Mirelight attack found collider: {c.gameObject.name} (layer {c.gameObject.layer})");
-        }
-        Collider2D hit = Physics2D.OverlapCircle(attackOrigin, attackRange, LayerMask.GetMask("Player"));
-        if (hit != null)
-        {
-            PlayerHealth ph = hit.GetComponentInParent<PlayerHealth>();
-            if (ph != null)
+            if (c.CompareTag("Player"))
             {
-                ph.TakeDamage(pounceDamage);
-                Debug.Log($"Mirelight inflicted {pounceDamage} damage to player (collider hit).");
+                PlayerHealth ph = c.GetComponent<PlayerHealth>();
+                if (ph != null)
+                {
+                    ph.TakeDamage(this.pounceDamage);
+                }
+                else
+                {
+                }
+                break; // Only damage the first player found
             }
-            else
-            {
-                Debug.Log("Mirelight hit player collider but no PlayerHealth found (even in parent).");
-            }
-        }
-        else
-        {
-            Debug.Log("Mirelight attack missed: no player collider in range.");
         }
 
         yield return new WaitForSeconds(0.3f); // Brief pause after attack
@@ -286,9 +387,10 @@ public class Mirelight : MonoBehaviour
 
     public void StartFlickering()
     {
-        if (currentState == State.Idle)
+        if (currentState == State.Idle || currentState == State.Enlighten)
         {
             currentState = State.Flickering;
+            flickerTimerState = 0f;
             if (lampLight) lampLight.enabled = true;
             if (animator) animator.SetBool("IsFlickering", true);
         }
@@ -298,17 +400,58 @@ public class Mirelight : MonoBehaviour
     {
         if (currentState == State.Flickering)
         {
+            // Before changing to any other state, turn off the light
+            if (lampLight && lampLight.enabled) lampLight.enabled = false;
             currentState = State.Idle;
+            flickerTimerState = 0f;
             if (animator) animator.SetBool("IsFlickering", false);
-            if (lampLight) lampLight.enabled = true;
+            postStateTimer = 0f;
+        }
+    }
+
+    // Helper to set Enlighten state
+    private void SetEnlighten()
+    {
+        currentState = State.Enlighten;
+        enlightenTimer = 0f;
+        if (lampLight) {
+            lampLight.enabled = true;
+            lampLight.intensity = 1f;
         }
     }
 
     public void Arm()
     {
+        // SAFETY: If this Mirelight is flickering, stop it before arming
+        if (currentState == State.Flickering)
+        {
+            StopFlickering();
+        }
+        if (lampLight) {
+            lampLight.intensity = 1f; // Safety: ensure no flicker value remains
+            lampLight.enabled = false;
+        }
+        // Set all other Mirelights to Idle and stop their flickering
+        foreach (var mire in AllMirelights)
+        {
+            if (mire != this)
+            {
+                if (mire.currentState == State.Flickering)
+                {
+                    mire.StopFlickering();
+                }
+                if (mire.currentState != State.Idle)
+                {
+                    mire.currentState = State.Idle;
+                    if (mire.lampLight && mire.lampLight.enabled) mire.lampLight.enabled = false;
+                    if (mire.animator) mire.animator.SetBool("IsFlickering", false);
+                    if (mire.animator) mire.animator.SetBool("IsArmed", false);
+                }
+            }
+        }
         currentState = State.Armed;
         armedTimer = 0f;
-        if (lampLight) lampLight.enabled = false;
+        if (lampLight && lampLight.enabled) lampLight.enabled = false;
         if (animator) animator.SetBool("IsFlickering", false);
         if (animator) animator.SetBool("IsArmed", true);
     }
