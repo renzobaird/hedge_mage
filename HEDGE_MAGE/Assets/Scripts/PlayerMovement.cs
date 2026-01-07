@@ -38,9 +38,9 @@ public class PlayerMovement : MonoBehaviour
 
             if (animator != null)
             {
-                animator.SetBool("isDead", true);
-                animator.SetFloat("Horizontal", 0f);
-                animator.SetFloat("Vertical", -1f);
+                animator.SetBool("IsDead", true);
+                animator.SetFloat("MoveX", 0f);
+                animator.SetFloat("MoveY", -1f);
                 animator.SetFloat("Speed", 0f);
             }
 
@@ -49,7 +49,7 @@ public class PlayerMovement : MonoBehaviour
 
         if (animator != null)
         {
-            animator.SetBool("isDead", false);
+            animator.SetBool("IsDead", false);
         }
 
         if (!canMove)
@@ -59,8 +59,24 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        movement.x = Input.GetAxisRaw("Horizontal");
-        movement.y = Input.GetAxisRaw("Vertical");
+        float horizontal = Input.GetAxisRaw("Horizontal");
+        float vertical = Input.GetAxisRaw("Vertical");
+
+        // Only allow one direction at a time (no diagonal movement)
+        if (Mathf.Abs(horizontal) > 0.01f)
+        {
+            movement.x = horizontal;
+            movement.y = 0f;
+        }
+        else if (Mathf.Abs(vertical) > 0.01f)
+        {
+            movement.x = 0f;
+            movement.y = vertical;
+        }
+        else
+        {
+            movement = Vector2.zero;
+        }
 
         if (movement != Vector2.zero)
         {
@@ -85,21 +101,20 @@ public class PlayerMovement : MonoBehaviour
     {
         if (animator != null)
         {
-            animator.SetFloat("Horizontal", moveInput.x);
-            animator.SetFloat("Vertical", moveInput.y);
-
             float speed = moveInput.sqrMagnitude;
             animator.SetFloat("Speed", speed);
 
             if (speed > 0.01f)
             {
-                animator.SetFloat("LastHorizontal", moveInput.x);
-                animator.SetFloat("LastVertical", moveInput.y);
+                animator.SetFloat("MoveX", moveInput.x);
+                animator.SetFloat("MoveY", moveInput.y);
+                lastMoveDirection = moveInput.normalized;
             }
             else
             {
-                animator.SetFloat("LastHorizontal", lastMoveDirection.x);
-                animator.SetFloat("LastVertical", lastMoveDirection.y);
+                // When idle, keep facing the last move direction
+                animator.SetFloat("MoveX", lastMoveDirection.x);
+                animator.SetFloat("MoveY", lastMoveDirection.y);
             }
         }
     }

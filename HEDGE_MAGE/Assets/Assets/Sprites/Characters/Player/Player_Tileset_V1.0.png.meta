@@ -131,7 +131,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_0
+      name: STAND1
       rect:
         serializedVersion: 2
         x: 0
@@ -153,7 +153,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_1
+      name: STAND2
       rect:
         serializedVersion: 2
         x: 16
@@ -175,7 +175,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_2
+      name: STAND3
       rect:
         serializedVersion: 2
         x: 32
@@ -197,7 +197,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_3
+      name: STAND4
       rect:
         serializedVersion: 2
         x: 48
@@ -219,7 +219,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_4
+      name: RIGHT1
       rect:
         serializedVersion: 2
         x: 64
@@ -241,7 +241,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_5
+      name: RIGHT2
       rect:
         serializedVersion: 2
         x: 80
@@ -263,7 +263,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_6
+      name: RIGHT3
       rect:
         serializedVersion: 2
         x: 96
@@ -285,7 +285,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_7
+      name: RIGHT4
       rect:
         serializedVersion: 2
         x: 112
@@ -307,7 +307,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_8
+      name: DOWN1
       rect:
         serializedVersion: 2
         x: 128
@@ -329,7 +329,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_9
+      name: DOWN2
       rect:
         serializedVersion: 2
         x: 144
@@ -351,7 +351,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_10
+      name: DOWN3
       rect:
         serializedVersion: 2
         x: 160
@@ -373,7 +373,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_11
+      name: DOWN4
       rect:
         serializedVersion: 2
         x: 176
@@ -395,7 +395,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_12
+      name: UP1
       rect:
         serializedVersion: 2
         x: 192
@@ -417,7 +417,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_13
+      name: UP2
       rect:
         serializedVersion: 2
         x: 208
@@ -439,7 +439,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_14
+      name: UP3
       rect:
         serializedVersion: 2
         x: 224
@@ -461,7 +461,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_15
+      name: UP4
       rect:
         serializedVersion: 2
         x: 240
@@ -483,7 +483,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_16
+      name: LSTAND1
       rect:
         serializedVersion: 2
         x: 0
@@ -505,7 +505,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_17
+      name: LSTAND2
       rect:
         serializedVersion: 2
         x: 16
@@ -527,7 +527,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_18
+      name: LSTAND3
       rect:
         serializedVersion: 2
         x: 32
@@ -549,7 +549,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_19
+      name: LSTAND4
       rect:
         serializedVersion: 2
         x: 48
@@ -571,7 +571,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_20
+      name: LEFT1
       rect:
         serializedVersion: 2
         x: 64
@@ -593,7 +593,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_21
+      name: LEFT2
       rect:
         serializedVersion: 2
         x: 80
@@ -615,7 +615,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_22
+      name: LEFT3
       rect:
         serializedVersion: 2
         x: 96
@@ -637,7 +637,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_23
+      name: LEFT4
       rect:
         serializedVersion: 2
         x: 112
@@ -659,7 +659,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_24
+      name: DSTAND1
       rect:
         serializedVersion: 2
         x: 128
@@ -681,7 +681,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_25
+      name: DSTAND2
       rect:
         serializedVersion: 2
         x: 144
@@ -703,7 +703,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_26
+      name: DSTAND3
       rect:
         serializedVersion: 2
         x: 160
@@ -725,7 +725,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_27
+      name: DSTNAD4
       rect:
         serializedVersion: 2
         x: 176
@@ -747,7 +747,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_28
+      name: DEAD1
       rect:
         serializedVersion: 2
         x: 192
@@ -769,7 +769,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_29
+      name: DEAD2
       rect:
         serializedVersion: 2
         x: 208
@@ -791,7 +791,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_30
+      name: DEAD3
       rect:
         serializedVersion: 2
         x: 224
@@ -813,7 +813,7 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Player_Tileset_V1.0_31
+      name: DEAD4
       rect:
         serializedVersion: 2
         x: 240
@@ -848,38 +848,38 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Player_Tileset_V1.0_0: -6983018873493539082
-      Player_Tileset_V1.0_1: -6897168596838669587
-      Player_Tileset_V1.0_10: 821940328
-      Player_Tileset_V1.0_11: 2136626853
-      Player_Tileset_V1.0_12: -782128417
-      Player_Tileset_V1.0_13: 887844327
-      Player_Tileset_V1.0_14: -1600829091
-      Player_Tileset_V1.0_15: -1828960445
-      Player_Tileset_V1.0_16: 1659150475
-      Player_Tileset_V1.0_17: 1873558759
-      Player_Tileset_V1.0_18: 1555627743
-      Player_Tileset_V1.0_19: 1842766460
-      Player_Tileset_V1.0_2: 4244934772069929229
-      Player_Tileset_V1.0_20: -326840314
-      Player_Tileset_V1.0_21: -1730563044
-      Player_Tileset_V1.0_22: -1550546412
-      Player_Tileset_V1.0_23: -716989949
-      Player_Tileset_V1.0_24: -1530855713
-      Player_Tileset_V1.0_25: 328514738
-      Player_Tileset_V1.0_26: -116498035
-      Player_Tileset_V1.0_27: -579710038
-      Player_Tileset_V1.0_28: -60782711
-      Player_Tileset_V1.0_29: -1563573110
-      Player_Tileset_V1.0_3: -3219133650835931099
-      Player_Tileset_V1.0_30: -1405192073
-      Player_Tileset_V1.0_31: 182377774
-      Player_Tileset_V1.0_4: 5948532078337125441
-      Player_Tileset_V1.0_5: -942381340050857545
-      Player_Tileset_V1.0_6: -6580364622466697722
-      Player_Tileset_V1.0_7: 917051273
-      Player_Tileset_V1.0_8: 2035379061
-      Player_Tileset_V1.0_9: -557970921
+      DEAD1: -60782711
+      DEAD2: -1563573110
+      DEAD3: -1405192073
+      DEAD4: 182377774
+      DOWN1: 2035379061
+      DOWN2: -557970921
+      DOWN3: 821940328
+      DOWN4: 2136626853
+      DSTAND1: -1530855713
+      DSTAND2: 328514738
+      DSTAND3: -116498035
+      DSTNAD4: -579710038
+      LEFT1: -326840314
+      LEFT2: -1730563044
+      LEFT3: -1550546412
+      LEFT4: -716989949
+      LSTAND1: 1659150475
+      LSTAND2: 1873558759
+      LSTAND3: 1555627743
+      LSTAND4: 1842766460
+      RIGHT1: 5948532078337125441
+      RIGHT2: -942381340050857545
+      RIGHT3: -6580364622466697722
+      RIGHT4: 917051273
+      STAND1: -6983018873493539082
+      STAND2: -6897168596838669587
+      STAND3: 4244934772069929229
+      STAND4: -3219133650835931099
+      UP1: -782128417
+      UP2: 887844327
+      UP3: -1600829091
+      UP4: -1828960445
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

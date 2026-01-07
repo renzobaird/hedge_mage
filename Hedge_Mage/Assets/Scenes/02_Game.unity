@@ -958,7 +958,7 @@ SpriteRenderer:
   m_SortingLayerID: -1116505053
   m_SortingLayer: 2
   m_SortingOrder: 10
-  m_Sprite: {fileID: -6983018873493539082, guid: a4a51d55414483944858f29fc711159b, type: 3}
+  m_Sprite: {fileID: -1530855713, guid: a4a51d55414483944858f29fc711159b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -19857,8 +19857,8 @@ GameObject:
   - component: {fileID: 1320585237}
   - component: {fileID: 1320585238}
   - component: {fileID: 1320585241}
-  - component: {fileID: 1320585239}
   - component: {fileID: 1320585242}
+  - component: {fileID: 1320585243}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -19947,7 +19947,7 @@ MonoBehaviour:
   life1Sprite: {fileID: 5641695812032469739, guid: 63fdfc5bfca1f3247a5f03dc2dcf9890, type: 3}
   healthText: {fileID: 517349374}
   timerText: {fileID: 1604532510}
-  animator: {fileID: 1320585239}
+  animator: {fileID: 0}
 --- !u!114 &1320585238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19960,29 +19960,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9af31b4b575b5646b892508d8e10f1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  item: {fileID: 0}
---- !u!95 &1320585239
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1320585231}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 9d12af04c6d6bae4f9270752a316453e, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 1
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  collectedLetters: []
 --- !u!114 &1320585241
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20035,6 +20013,28 @@ CapsuleCollider2D:
   m_Offset: {x: 0, y: 0.22}
   m_Size: {x: 0.94, y: 0.43}
   m_Direction: 1
+--- !u!95 &1320585243
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1320585231}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: dbb7ab5776b8f4e4ab517efe46214c32, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &1327563346
 GameObject:
   m_ObjectHideFlags: 0
@@ -20263,12 +20263,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   creatureConfigs:
-  - enabled: 0
+  - enabled: 1
     creatureName: StraightChaser
     creaturePrefab: {fileID: 8006780424537518827, guid: fb6e806b95a61264caaa5a3180b9afbf, type: 3}
     maxAlive: 1
-    minSpawnInterval: 3
-    maxSpawnInterval: 5
+    minSpawnInterval: 15
+    maxSpawnInterval: 25
     spawnPoints:
     - {fileID: 1710780342}
     - {fileID: 968319527}
@@ -20278,12 +20278,12 @@ MonoBehaviour:
     enableLifetimeRespawn: 1
     minLifetime: 45
     maxLifetime: 75
-  - enabled: 1
+  - enabled: 0
     creatureName: Flyer
     creaturePrefab: {fileID: 5397063830104737135, guid: 22d27d9989121a74981bbfb42d213047, type: 3}
     maxAlive: 1
-    minSpawnInterval: 3
-    maxSpawnInterval: 5
+    minSpawnInterval: 15
+    maxSpawnInterval: 30
     spawnPoints:
     - {fileID: 610356629}
     - {fileID: 1051625577}
@@ -21771,7 +21771,7 @@ Transform:
   m_GameObject: {fileID: 1707843995}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.03000021, y: 1.0156556, z: 0.05716437}
+  m_LocalPosition: {x: 0.03000021, y: 0.81, z: 0.05716437}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
